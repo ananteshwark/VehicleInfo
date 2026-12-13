@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VehicleInfo – Scan a number plate</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>VehicleInfo</h1>
+    <nav>
+      <button class="tab active" data-tab="scan">Scan</button>
+      <button class="tab" data-tab="registry">Registry</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SCAN -->
+    <section id="tab-scan" class="panel">
+      <div class="card">
+        <h2>1. Take or upload a photo</h2>
+        <div class="row">
+          <label class="btn primary">
+            📷 Take photo
+            <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+          </label>
+          <label class="btn">
+            🖼️ Upload photo
+            <input id="upload-input" type="file" accept="image/*" hidden>
+          </label>
+        </div>
+        <div id="drop-zone" class="drop-zone">…or drag &amp; drop an image here</div>
+        <div id="preview-wrap" class="preview-wrap" hidden>
+          <img id="preview" alt="Selected vehicle photo">
+        </div>
+        <div id="ocr-status" class="status" hidden>
+          <span id="ocr-text">Reading plate…</span>
+          <progress id="ocr-progress" max="1" value="0"></progress>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Confirm the plate number</h2>
+        <div id="candidates" class="chips"></div>
+        <form id="lookup-form" class="row">
+          <input id="plate-input" placeholder="e.g. KA 01 AB 1234" autocomplete="off" required>
+          <button class="btn primary" type="submit">Find owner</button>
+        </form>
+        <details id="raw-wrap" hidden>
+          <summary>Raw OCR text</summary>
+          <pre id="raw-text"></pre>
+        </details>
+      </div>
+
+      <div id="result" class="card" hidden></div>
+    </section>
+
+    <!-- REGISTRY -->
+    <section id="tab-registry" class="panel" hidden>
+      <div class="card">
+        <h2>Register a vehicle owner</h2>
+        <form id="vehicle-form" class="grid">
+          <label>Plate number*<input name="plate" required></label>
+          <label>Owner name*<input name="name" required></label>
+          <label>Contact number<input name="phone" type="tel"></label>
+          <label>Email address<input name="email" type="email"></label>
+          <label>Vehicle (make / model)<input name="vehicle"></label>
+          <label>Notes<input name="notes" placeholder="Flat no., employee ID…"></label>
+          <label class="consent"><input type="checkbox" name="consent" required>
+            The owner has agreed to their details being stored and shown to people scanning their vehicle.</label>
+          <button class="btn primary" type="submit">Save</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Registered vehicles <span id="count" class="muted"></span></h2>
+        <input id="filter" placeholder="Filter…">
+        <table>
+          <thead><tr><th>Plate</th><th>Owner</th><th>Contact</th><th>Email</th><th></th></tr></thead>
+          <tbody id="vehicle-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="panel" hidden>
+      <div class="card">
+        <h2>Access token</h2>
+        <p class="muted">Owner details are only shown to people with the access token set on the server
+          (<code>ACCESS_TOKEN</code>). It is stored in this browser only.</p>
+        <form id="token-form" class="row">
+          <input id="token-input" type="password" placeholder="Access token" autocomplete="off">
+          <button class="btn primary" type="submit">Save</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="plate.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
